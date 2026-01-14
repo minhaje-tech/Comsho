@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Company Search{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-4">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5>Search companies</h5>
+        <form method="get" action="{{ url_for('search') }}">
+          <div class="mb-2">
+            <label class="form-label">Skills (comma separated)</label>
+            <input name="skills" class="form-control" value="{{ query.get('skills','') }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Match</label>
+            <select name="match" class="form-select">
+              <option value="OR" {% if query.get('match','OR') == 'OR' %}selected{% endif %}>Any (OR)</option>
+              <option value="AND" {% if query.get('match') == 'AND' %}selected{% endif %}>All (AND)</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Location</label>
+            <input name="location" class="form-control" value="{{ query.get('location','') }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Min experience (years)</label>
+            <input name="experience" type="number" min="0" class="form-control" value="{{ query.get('experience','') }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Industry</label>
+            <input name="industry" class="form-control" value="{{ query.get('industry','') }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Sort by</label>
+            <select name="sort_by" class="form-select">
+              <option value="relevance" {% if query.get('sort_by','relevance')=='relevance' %}selected{% endif %}>Relevance</option>
+              <option value="experience" {% if query.get('sort_by')=='experience' %}selected{% endif %}>Experience</option>
+              <option value="rating" {% if query.get('sort_by')=='rating' %}selected{% endif %}>Rating</option>
+            </select>
+          </div>
+          <div>
+            <button class="btn btn-primary">Search</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <h4>Results ({{ results|length }})</h4>
+    {% for c in results %}
+      <div class="card mb-2">
+        <div class="card-body">
+          <h5 class="card-title">{{ c.name }} <small class="text-muted">({{ c.industry }})</small></h5>
+          <p class="mb-1"><strong>Location:</strong> {{ c.location }} &nbsp; <strong>Exp:</strong> {{ c.experience_years }} yrs &nbsp; <strong>Rating:</strong> {{ '%.1f'|format(c.rating) }}</p>
+          <p class="mb-1"><strong>Skills:</strong>
+            {% if c.skills %}
+              {% for cs in c.skills %}
+                {% if cs.skill %}{{ cs.skill.name }}{% if not loop.last %}, {% endif %}{% endif %}
+              {% endfor %}
+            {% else %}
+              -
+            {% endif %}
+          </p>
+          <p class="small text-muted">{{ c.description }}</p>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-light">No companies found. Try broadening your filters.</div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %} {% block title %}Login{% endblock %} {% block content
+%}
+<div class="row justify-content-center align-items-center" style="height: 100%">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-5">
+        <h4 class="card-title mb-3 text-center"><strong>Login</strong></h4>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.email.label(class_='form-label') }} {{
+            form.email(class_='form-control') }}
+          </div>
+          <div class="mb-3">
+            {{ form.password.label(class_='form-label') }} {{
+            form.password(class_='form-control') }}
+          </div>
+          <div class="mb-3 form-check">
+            {{ form.remember(class_='form-check-input') }} {{
+            form.remember.label(class_='form-check-label') }}
+          </div>
+          <div>
+            {{ form.submit(class_='btn btn-primary w-100 mb-4') }}
+            <p class="text-center mb-2">
+              Don't have an account?
+              <a href="{{ url_for('register') }}">Register</a>
+            </p>
+            <!-- <p class="text-center mb-2">
+              Login as admin?
+              <a class="btn btn-link" href="{{ url_for('admin_login') }}"
+                >Admin login</a
+              >
+            </p> -->
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'admin_base.html' %} {% block title %}Admin - Users{% endblock %} {%
+block admin_main %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Users</h4>
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+    Add User
+  </button>
+</div>
+<div class="card">
+  <div class="card-body">
+    {% if users %}
+    <table class="min-w-full">
+      <thead class="border-b border-gray-100 dark:border-white/[0.05]">
+        <tr>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Email
+          </th>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Username
+          </th>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Role
+          </th>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Actions
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100 dark:divide-white/[0.05]">
+        {% for u in users %}
+        <tr>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            {{ u.email }}
+          </td>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            {{ u.username or '-' }}
+          </td>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            {{ u.role or 'user' }}
+          </td>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            <form method="post" style="display: inline;">
+              <input type="hidden" name="action" value="edit_user">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-primary me-1">Edit</button>
+            </form>
+            <form method="post" style="display: inline;">
+              <input type="hidden" name="action" value="reset_password">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-warning me-1">Reset Password</button>
+            </form>
+            <form method="post" style="display: inline;">
+              <input type="hidden" name="action" value="delete_user">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this user?')">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">No users found.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addUserModalLabel">{{ 'Edit User' if editing_user else 'Add New User' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form method="post">
+          <input type="hidden" name="action" value="{{ 'update_user' if editing_user else 'add_user' }}">
+          {% if editing_user %}
+          <input type="hidden" name="user_id" value="{{ editing_user.id }}">
+          {% endif %}
+          <div class="mb-3">
+            <label for="email" class="form-label">Email *</label>
+            <input type="email" name="email" id="email" class="form-control" required value="{{ editing_user.email if editing_user else '' }}">
+          </div>
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" name="username" id="username" class="form-control" value="{{ editing_user.username if editing_user else '' }}">
+          </div>
+          <div class="mb-3">
+            <label for="role" class="form-label">Role</label>
+            <select name="role" id="role" class="form-control">
+              <option value="user" {{ 'selected' if (editing_user and editing_user.role == 'user') or not editing_user else '' }}>User</option>
+              <option value="admin" {{ 'selected' if editing_user and editing_user.role == 'admin' else '' }}>Admin</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Password {{ '*' if not editing_user else '(leave blank to keep current)' }}</label>
+            <input type="password" name="password" id="password" class="form-control" {{ 'required' if not editing_user else '' }}>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">{{ 'Update User' if editing_user else 'Add User' }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% if editing_user %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var modal = new bootstrap.Modal(document.getElementById('addUserModal'));
+    modal.show();
+});
+</script>
+{% endif %}
+{% endblock %}

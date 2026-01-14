@@ -1,0 +1,254 @@
+{% extends 'admin_base.html' %} {% block title %}Admin - Companies{% endblock %}
+{% block admin_main %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Companies</h4>
+  <button
+    type="button"
+    class="btn btn-primary"
+    data-bs-toggle="modal"
+    data-bs-target="#addCompanyModal"
+  >
+    Add Company
+  </button>
+</div>
+<div class="card">
+  <div class="card-body">
+    {% if companies %}
+    <table class="min-w-full">
+      <thead class="border-b border-gray-100 dark:border-white/[0.05]">
+        <tr>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Name
+          </th>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Industry
+          </th>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Location
+          </th>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Experience
+          </th>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Rating
+          </th>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Status
+          </th>
+          <th
+            class="px-5 py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400"
+          >
+            Actions
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100 dark:divide-white/[0.05]">
+        {% for c in companies %}
+        <tr>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            {{ c.name }}
+          </td>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            {{ c.industry }}
+          </td>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            {{ c.location }}
+          </td>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            {{ c.experience_years }}
+          </td>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            {{ '%.1f'|format(c.rating or 0.0) }}
+          </td>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            <span class="badge bg-{{ 'success' if c.enabled else 'danger' }}"
+              >{{ 'Enabled' if c.enabled else 'Disabled' }}</span
+            >
+          </td>
+          <td
+            class="px-4 py-3 text-gray-500 text-start text-theme-sm dark:text-gray-400"
+          >
+            <form method="post" style="display: inline">
+              <input type="hidden" name="action" value="edit_company" />
+              <input type="hidden" name="company_id" value="{{ c.id }}" />
+              <button type="submit" class="btn btn-sm btn-outline-primary me-1">
+                Edit
+              </button>
+            </form>
+            <form method="post" style="display: inline">
+              <input type="hidden" name="action" value="toggle_company" />
+              <input type="hidden" name="company_id" value="{{ c.id }}" />
+              <button
+                type="submit"
+                class="btn btn-sm btn-outline-{{ 'danger' if c.enabled else 'success' }}"
+              >
+                {{ 'Disable' if c.enabled else 'Enable' }}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">No companies found.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Add Company Modal -->
+<div
+  class="modal fade"
+  id="addCompanyModal"
+  tabindex="-1"
+  aria-labelledby="addCompanyModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addCompanyModalLabel">
+          {{ 'Edit Company' if editing_company else 'Add New Company' }}
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <form method="post">
+          <input
+            type="hidden"
+            name="action"
+            value="{{ 'update_company' if editing_company else 'add_company' }}"
+          />
+          {% if editing_company %}
+          <input
+            type="hidden"
+            name="company_id"
+            value="{{ editing_company.id }}"
+          />
+          {% endif %}
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="name" class="form-label">Name *</label>
+              <input
+                type="text"
+                name="name"
+                id="name"
+                class="form-control"
+                required
+                value="{{ editing_company.name if editing_company else '' }}"
+              />
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="industry" class="form-label">Industry</label>
+              <input
+                type="text"
+                name="industry"
+                id="industry"
+                class="form-control"
+                value="{{ editing_company.industry if editing_company else '' }}"
+              />
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="location" class="form-label">Location</label>
+              <input
+                type="text"
+                name="location"
+                id="location"
+                class="form-control"
+                value="{{ editing_company.location if editing_company else '' }}"
+              />
+            </div>
+            <div class="col-md-3 mb-3">
+              <label for="experience_years" class="form-label"
+                >Experience Years</label
+              >
+              <input
+                type="number"
+                name="experience_years"
+                id="experience_years"
+                class="form-control"
+                min="0"
+                value="{{ editing_company.experience_years if editing_company else '' }}"
+              />
+            </div>
+            <div class="col-md-3 mb-3">
+              <label for="rating" class="form-label">Rating</label>
+              <input
+                type="number"
+                name="rating"
+                id="rating"
+                class="form-control"
+                step="0.1"
+                min="0"
+                max="5"
+                value="{{ editing_company.rating if editing_company else '' }}"
+              />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea
+              name="description"
+              id="description"
+              class="form-control"
+              rows="3"
+            >
+{{ editing_company.description if editing_company else '' }}</textarea
+            >
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button type="submit" class="btn btn-primary">
+              {{ 'Update Company' if editing_company else 'Add Company' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% if editing_company %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var modal = new bootstrap.Modal(document.getElementById("addCompanyModal"));
+    modal.show();
+  });
+</script>
+{% endif %}

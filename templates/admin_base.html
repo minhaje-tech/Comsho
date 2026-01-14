@@ -1,0 +1,28 @@
+{% extends 'base.html' %} {% block title %}Admin - {{ super() }}{% endblock %}
+{% block bodyclass %} admin-page{% endblock %} {% block content %} {% include
+'_admin_sidebar.html' %}
+
+<div class="admin-content container-fluid py-3">
+  <!-- Admin header (distinct from user header) starts to the right of the sidebar -->
+  <div
+    class="admin-header d-flex align-items-center justify-content-between mb-3"
+  >
+    <div>
+      <h2>
+        {% if request.path == url_for('admin_dashboard') %} Dashboard {% elif
+        request.path == url_for('admin_companies') %} Companies {% elif
+        request.path == url_for('admin_users') %} Users {% else %} Settings {%
+        endif %}
+      </h2>
+      <small class="text-muted">
+        {% if request.path == url_for('admin_dashboard') %} Manage count of
+        companies and users {% elif request.path == url_for('admin_companies')
+        %} Manage Companies {% elif request.path == url_for('admin_users') %}
+        Manage Users {% else %} Reset password {% endif %}
+      </small>
+    </div>
+  </div>
+
+  {% block admin_main %}{% endblock %}
+</div>
+{% endblock %}

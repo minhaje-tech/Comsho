@@ -1,0 +1,40 @@
+{% extends 'admin_base.html' %} {% block title %}Admin - Settings{% endblock %}
+{% block admin_main %}
+<div class="card">
+  <div class="card-body">
+    <h5>Change Admin Password</h5>
+    <form method="post" class="mb-3">
+      <div class="mb-3">
+        <label for="new_password" class="form-label">New Password</label>
+        <input
+          type="password"
+          name="new_password"
+          id="new_password"
+          class="form-control"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="confirm_password" class="form-label"
+          >Confirm New Password</label
+        >
+        <input
+          type="password"
+          name="confirm_password"
+          id="confirm_password"
+          class="form-control"
+          required
+        />
+      </div>
+      <button name="action" value="change_password" class="btn btn-warning">
+        Change Password
+      </button>
+    </form>
+    <hr />
+    <p class="text-muted small">
+      Note: This settings page is intentionally minimal. For production, use a
+      secure admin UI or management scripts.
+    </p>
+  </div>
+</div>
+{% endblock %}
